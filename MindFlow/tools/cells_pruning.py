@@ -32,7 +32,7 @@ stopping on every 4th validation day) and compared with the unpruned network on 
 and in log loss are paired by resampling whole days (`pruning.compare`: `efficiency.compare` with a faster bootstrap;
 `pruning.loss_table`). MACs are per sample: convolutions, linear layers and the two attention products; normalisation, activations and pooling are not counted.
 """)]
-    c += setup("""
+    cells = setup("""
 import copy
 import chartcnn
 import efficiency as ef
@@ -40,6 +40,12 @@ import pruning as pr
 print("pruning", pr.__version__, "| efficiency", ef.__version__)
 torch.backends.cudnn.benchmark = True
 """)
+    # Outside Colab (HPC): `tools/run_notebook.py` sets MINDFLOW_HERE without the synthetic-data switch.
+    old = "if LOCAL_TEST:\n    HERE, LOCAL_ROOT"
+    assert old in cells[1]["source"]
+    cells[1]["source"] = cells[1]["source"].replace(old, 'if LOCAL_TEST or "MINDFLOW_HERE" in os.environ:\n    HERE, LOCAL_ROOT')
+    cells[0]["source"] += "\nOutside Colab (HPC) run it with `python MindFlow/tools/run_notebook.py <home> Step7c_Pruning`."
+    c += cells
     c += [md("""
 ## 2. Configuration
 **`CNN_SOURCES` / `VIT_SOURCE`**: the networks to prune (`run_id=None` = newest run of that step; `model=None` for
