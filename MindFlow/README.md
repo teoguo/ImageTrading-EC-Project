@@ -22,6 +22,7 @@ identical rows for every model. Every model reports its parameter count (HGB: tr
 | 6g | Does the pure-image CNN overfit, and does stronger regularization help? | `Step6g_Regularization` | Step 6d's `pure_all` retrained with one change each: weight EMA (BatchNorm recomputed), Adam + L2, L1, AdamW (decoupled decay 10), dropout 0.75, two more seeds (seed ensemble `ens5`); eval-mode loss on a fixed training subset every epoch (generalization gap, learning curves); paired with 6d, 6b and HGB 43 |
 | 7b | Can a much smaller model do as well? | `Step7b_Distillation` | small CNN, half-height CNN and numbers-only MLP students, trained on labels or distilled from the 6b final CNN; AUC, parameters, GPU speed |
 | 7b+ | The same for the pure-image model | `Step7b_plus_Pure_Image_Distillation` | small, half-height and tiny pure-image CNN students distilled from the 6d `pure_all` CNN |
+| 7c | How much of the network itself can be removed? (run after 6b, 6d and 3a) | `Step7c_Pruning` | final hybrid CNN (6b) and pure-image CNN (6d `pure_all`): magnitude pruning (one-shot and fine-tuned) and channel pruning (L2 / Taylor ranking, rebuilt narrower, fine-tuned, vs trained from scratch, + INT8); scratch ViT: head and token pruning. AUC and log loss (paired by day), parameters, non-zero parameters, MACs, compression ratio, size, latency |
 | 8a | What did the pure-image CNN learn? | `Step8a_Inside_Pure_CNN` | Fixed Step 6d models on 2023 pictures: region / time / number-strip occlusion, activation × weight and channel ablation, Grad-CAM and gradient × input, linear probing of the 43 numbers; no training |
 | 9a1 | Does a general multimodal model read the same pictures? (LLaVA-OneVision) | `Step9a1_LLaVA` | The shared Step 9a rows (9,640 evaluation rows of 2023, nested training rows), 6d-style and 6b-style inputs with Step 9a2's prompt: zero-shot answer logits, probes on the frozen embedding, paired with the saved Step 6b / 6d scores |
 
@@ -49,6 +50,7 @@ identical rows for every model. Every model reports its parameter count (HGB: tr
 - `distill.py`, `pure_distill.py` knowledge distillation into small students (Steps 7b, 7b+)
 - `efficiency.py` parameter size and GPU speed measurement used by Steps 7b and 7b+
 - `inside_cnn.py` what the pure-image CNN uses: occlusion, activation × weight, saliency, probing (Step 8a)
+- `pruning.py` MACs / non-zero counting, magnitude and channel pruning of the CNNs, head and token pruning of the ViT, fine-tuning, paired AUC and log-loss tables, the Step 6d source loader (uses `efficiency.py`) (Step 7c)
 - `llava_eval.py` LLaVA-OneVision on the shared Step 9a rows: inputs, one-pass scoring, probes, paired comparison (Step 9a1); `tools/make_llm_rows.py` makes the shared rows; outside Colab (HPC) run the notebook with `python MindFlow/tools/run_notebook.py <home> Step9a1_LLaVA --set 'MODEL="7b"' --set QUICK=False` (add `--set 'TRAIN_SIZES=[2000, 10000, 50000]'` for probes on several nested training sizes from one scoring pass)
 - `mindflow.py` shared setup, run discovery, parameter tables, summary figure
 
