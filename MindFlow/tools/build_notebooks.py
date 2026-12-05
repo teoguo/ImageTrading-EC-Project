@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cells import grid_cells, probe_cells, indicator_cells, daily_cells, daily_pretrained_cells, \
     feature_cells, summary_cells, regime_cells, final_cells, vol_use_cells, distill_cells, pure_cells, pure_distill_cells, inside_cells, compact_cells, regularize_cells  # noqa: E402
 from cells_llava import llava_cells  # noqa: E402
+from cells_llava_lora import llava_lora_cells  # noqa: E402
 
 NOTEBOOKS = {
     "Step1a_Daily_JKX_CNN.ipynb": daily_cells,
@@ -34,6 +35,7 @@ NOTEBOOKS = {
     "Step7b_plus_Pure_Image_Distillation.ipynb": pure_distill_cells,
     "Step8a_Inside_Pure_CNN.ipynb": inside_cells,
     "Step9a1_LLaVA.ipynb": llava_cells,
+    "Step9a1_LLaVA_LoRA.ipynb": llava_lora_cells,
 }
 GPU_TYPE = {"Step9a1_LLaVA.ipynb": "T4"}          # default: L4
 

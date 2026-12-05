@@ -8,7 +8,7 @@ def llava_cells():
 
 **Question.** A 0.8M-parameter CNN trained on our pictures ties gradient-boosted trees on the 5-minute volatility
 target. Does a general multimodal model (LLaVA-OneVision, 0.9B or 8B parameters) read the same pictures: out of the
-box, with a linear head on its frozen features, and (later, in this notebook's next section) with LoRA?
+box, and with a linear head on its frozen features? (`Step9a1_LLaVA_LoRA` fine-tunes it.)
 
 Step 9a2 (`Step9a2_Qwen`) asks the same of Qwen2.5-VL. Both steps share:
 
@@ -25,7 +25,7 @@ Step 9a2 (`Step9a2_Qwen`) asks the same of Qwen2.5-VL. Both steps share:
 |---|---|---|
 | zero-shot | nothing | the answer logits; also recalibrated with a 2-parameter fit on training rows (order unchanged) |
 | frozen-feature probe | a linear head on the final hidden state at the answer position | (a) logistic regression, strength chosen by cross-validation over training days; (b) Step 9a2's head and rule (best of 12 epochs on the evaluation rows) |
-| LoRA | adapters in the language model | not in this version |
+| LoRA | adapters in the language model | `Step9a1_LLaVA_LoRA` (one run per setting) |
 
 The model reads each row once: the answer logits and the probe's embedding come from the same forward pass.
 The picture is padded with black to whole 384-pixel tiles, so every tile LLaVA sees is an exact copy of our picture

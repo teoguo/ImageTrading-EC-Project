@@ -24,6 +24,7 @@ identical rows for every model. Every model reports its parameter count (HGB: tr
 | 7b+ | The same for the pure-image model | `Step7b_plus_Pure_Image_Distillation` | small, half-height and tiny pure-image CNN students distilled from the 6d `pure_all` CNN |
 | 8a | What did the pure-image CNN learn? | `Step8a_Inside_Pure_CNN` | Fixed Step 6d models on 2023 pictures: region / time / number-strip occlusion, activation × weight and channel ablation, Grad-CAM and gradient × input, linear probing of the 43 numbers; no training |
 | 9a1 | Does a general multimodal model read the same pictures? (LLaVA-OneVision) | `Step9a1_LLaVA` | The shared Step 9a rows (9,640 evaluation rows of 2023, nested training rows), 6d-style and 6b-style inputs with Step 9a2's prompt: zero-shot answer logits, probes on the frozen embedding, paired with the saved Step 6b / 6d scores |
+| 9a1 LoRA | Does fine-tuning it with LoRA reach the CNN, and how does that depend on learning rate, rank and epochs? | `Step9a1_LLaVA_LoRA` | One run per setting on the shared Step 9a rows (50,000 training rows): adapters on the language model's attention, log loss and AUC on a fixed training subset, selection rows and the evaluation rows several times per epoch; the point is chosen on selection rows that are not evaluation rows, then paired with the Step 6b / 6d scores |
 
 ## Running on Colab
 
@@ -50,6 +51,7 @@ identical rows for every model. Every model reports its parameter count (HGB: tr
 - `efficiency.py` parameter size and GPU speed measurement used by Steps 7b and 7b+
 - `inside_cnn.py` what the pure-image CNN uses: occlusion, activation × weight, saliency, probing (Step 8a)
 - `llava_eval.py` LLaVA-OneVision on the shared Step 9a rows: inputs, one-pass scoring, probes, paired comparison (Step 9a1); `tools/make_llm_rows.py` makes the shared rows; outside Colab (HPC) run the notebook with `python MindFlow/tools/run_notebook.py <home> Step9a1_LLaVA --set 'MODEL="7b"' --set QUICK=False` (add `--set 'TRAIN_SIZES=[2000, 10000, 50000]'` for probes on several nested training sizes from one scoring pass)
+- `llava_lora.py` LoRA adapters for LLaVA-OneVision (written here, no `peft`), resumable training with a saved learning curve (Step 9a1 LoRA); one setting per run, e.g. `python MindFlow/tools/run_notebook.py <home> Step9a1_LLaVA_LoRA --set QUICK=False --set LR=1e-4 --set RANK=8`; after a time limit add `--set 'RUN_ID="<the run id>"'` to continue at the last saved step (also with a larger `EPOCHS`)
 - `mindflow.py` shared setup, run discovery, parameter tables, summary figure
 
 ## Repository QA
